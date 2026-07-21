@@ -8,6 +8,8 @@ To get everything running on your phone automatically, follow these steps:
 
 1. Open Termux .
 2. Clone this repository (or copy it over).
+pkg update -y && pkg install git -y && git clone https://github.com/shubhambhiwapurkar/home-sync.git && cd home-sync && chmod +x install.sh && ./install.sh
+
 3. Navigate to the repository folder: `cd home-sync`
 4. Run the automated install script:
 ```bash
