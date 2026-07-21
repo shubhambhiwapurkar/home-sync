@@ -1,12 +1,12 @@
-# Home-Sync (OnePlus / Termux Edition)
+# Home-Sync (Termux Edition)
 
 This repository contains the ported `home-sync` hub and LedFx engine optimized for the OnePlus 6 running Termux!
 
 ## Automated Installation
 
-To get everything running on your OnePlus automatically, follow these steps:
+To get everything running on your phone automatically, follow these steps:
 
-1. Open Termux on your OnePlus.
+1. Open Termux .
 2. Clone this repository (or copy it over).
 3. Navigate to the repository folder: `cd home-sync`
 4. Run the automated install script:
