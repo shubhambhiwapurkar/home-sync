@@ -1,0 +1,164 @@
+{
+  "_comment": "home-sync hub config. Runs on the OnePlus 6. Edit lights/scenes/rules here.",
+
+  "lights": {
+    "wled_tv":   { "type": "wled", "host": "192.168.1.2", "enabled": true },
+    "wiz_room":  { "type": "wiz",  "host": "192.168.1.25", "mac": "444f8ebafc68", "enabled": true,
+                   "_comment": "TV-room RGB bulb (blink-confirmed). mac lets the hub re-find it if DHCP moves it" },
+    "wiz_other1": { "type": "wiz", "host": "192.168.1.12", "mac": "9877d5e1697c", "enabled": false,
+                    "_comment": "other room - tick its checkbox in the dashboard to include it" },
+    "wiz_other2": { "type": "wiz", "host": "192.168.1.100", "mac": "d8a011fab38f", "enabled": false,
+                    "_comment": "other room - tick its checkbox in the dashboard to include it" }
+  },
+
+  "scenes": {
+    "movie_dark": {
+      "_comment": "What the room looks like while a movie is PLAYING.",
+      "wled_tv":  { "on": true, "bri": 40, "fx": 0, "col": [10, 6, 0] },
+      "wiz_room": { "state": true, "dimming": 10, "temp": 2200 },
+      "wiz_other1": { "state": true, "dimming": 10, "temp": 2200 },
+      "wiz_other2": { "state": true, "dimming": 10, "temp": 2200 }
+    },
+    "lights_up": {
+      "_comment": "PAUSED -> bring the room up so you can move around.",
+      "wled_tv":  { "on": true, "bri": 160, "fx": 0, "col": [255, 170, 90] },
+      "wiz_room": { "state": true, "dimming": 90, "temp": 3200 },
+      "wiz_other1": { "state": true, "dimming": 90, "temp": 3200 },
+      "wiz_other2": { "state": true, "dimming": 90, "temp": 3200 }
+    },
+    "game": {
+      "_comment": "PS5 / gaming: cool, punchy.",
+      "wled_tv":  { "on": true, "bri": 130, "fx": 0, "col": [0, 80, 255] },
+      "wiz_room": { "state": true, "dimming": 60, "r": 40, "g": 0, "b": 255 },
+      "wiz_other1": { "state": true, "dimming": 60, "r": 40, "g": 0, "b": 255 },
+      "wiz_other2": { "state": true, "dimming": 60, "r": 40, "g": 0, "b": 255 }
+    },
+    "relax": {
+      "_comment": "Warm evening lounge.",
+      "wled_tv":  { "on": true, "bri": 90, "fx": 2, "col": [255, 140, 40] },
+      "wiz_room": { "state": true, "dimming": 40, "temp": 2400 },
+      "wiz_other1": { "state": true, "dimming": 40, "temp": 2400 },
+      "wiz_other2": { "state": true, "dimming": 40, "temp": 2400 }
+    },
+    "night": {
+      "_comment": "Barely-there ember glow, then WLED nightlight dims to OFF over 15 min.",
+      "wled_tv":  { "on": true, "bri": 12, "fx": 0, "col": [120, 20, 0],
+                    "nl": { "on": true, "dur": 15, "mode": 1, "tbri": 0 } },
+      "wiz_room": { "state": false },
+      "wiz_other1": { "state": false },
+      "wiz_other2": { "state": false }
+    },
+    "bright": {
+      "_comment": "Full working light.",
+      "wled_tv":  { "on": true, "bri": 255, "fx": 0, "col": [255, 220, 180] },
+      "wiz_room": { "state": true, "dimming": 100, "temp": 4500 },
+      "wiz_other1": { "state": true, "dimming": 100, "temp": 4500 },
+      "wiz_other2": { "state": true, "dimming": 100, "temp": 4500 }
+    },
+    "party": {
+      "_comment": "WLED palette chase (pal 11 = Rainbow) + bulbs in punchy colors.",
+      "wled_tv":  { "on": true, "bri": 255, "fx": 9, "sx": 180, "ix": 200, "pal": 11 },
+      "wiz_room": { "state": true, "dimming": 100, "r": 255, "g": 0, "b": 120 },
+      "wiz_other1": { "state": true, "dimming": 100, "r": 0, "g": 120, "b": 255 },
+      "wiz_other2": { "state": true, "dimming": 100, "r": 255, "g": 60, "b": 0 }
+    }
+  },
+
+  "choreos": {
+    "ps5_start": {
+      "_comment": "Generated from ps5_start.mp3 by tools/make_choreo.py.",
+      "file": "choreos/ps5_start.json",
+      "light": "wled_tv",
+      "leds": 240
+    }
+  },
+
+  "music": {
+    "_comment": "Music mode: PHONE MIC drives WLED's native reactive effects + WiZ beat colours (enabled bulbs only).",
+    "light": "wled_tv",
+    "effect": 139,
+    "bri": 220,
+    "wiz_rate_hz": 4,
+    "effects": {
+      "GEQ": 139, "Pixelwave": 129, "DJ Light": 159, "Gravimeter": 132,
+      "Matripix": 131, "Puddlepeak": 144, "Freqmatrix": 138, "Waverly": 165,
+      "Blurz": 163, "Rocktaves": 185, "Gravcenter": 156, "Noisemove": 145
+    }
+  },
+
+  "rules": [
+    { "_comment": "Core ask: pause a movie -> lights up, resume -> back to dark.",
+      "when": { "state": "paused" }, "do": "lights_up" },
+    { "when": { "state": "playing" }, "do": "movie_dark" },
+
+    { "_comment": "When a movie/session ends, put the room back how it was.",
+      "when": { "state": "stopped" }, "do": "restore" },
+
+    { "_comment": "PS5 turned on -> startup light show synced to the jingle, then game scene.",
+      "when": { "source": "ps5", "state": "on" },  "do": ["choreo:ps5_start", "game"] },
+    { "when": { "source": "ps5", "state": "off" }, "do": "restore" },
+
+    { "_comment": "LG C6 can't report pause, but it reports which app is open.",
+      "when": { "source": "lgtv", "state": "app", "app": "netflix" }, "do": "movie_dark" },
+    { "when": { "source": "lgtv", "state": "app", "app": "amazon" }, "do": "movie_dark" },
+    { "when": { "source": "lgtv", "state": "app", "app": "youtube.leanback.v4" }, "do": "movie_dark" },
+    { "when": { "source": "lgtv", "state": "app", "app": "com.webos.app.home" }, "do": "restore" },
+    { "when": { "source": "lgtv", "state": "app", "app": "" }, "do": "restore",
+      "_comment": "empty app = TV turned off" }
+  ],
+
+  "sources": {
+    "pc_agent": {
+      "enabled": true,
+      "_comment": "Polls the gaming PC's media state. Needs pc-agent running on the PC.",
+      "url": "http://192.168.1.19:8787/state",
+      "poll_seconds": 1.0
+    },
+    "lgtv": {
+      "enabled": true,
+      "_comment": "C6 paired 2026-07-22 (key in lgtv_c6_key.json). App-level events only on this 2016 set; playState errors. For the C5 (.17) add a second entry later.",
+      "host": "192.168.1.16",
+      "client_key_file": "lgtv_c6_key.json"
+    },
+    "ps5": {
+      "enabled": true,
+      "_comment": "PS5-259 found live at .22 (DDP port 9302; 987 is PS4-only).",
+      "host": "192.168.1.22",
+      "poll_seconds": 3.0
+    }
+  },
+
+  "monitor": {
+    "_comment": "Extra devices the dashboard watches (lights + sources are watched automatically).",
+    "router":    { "host": "192.168.1.1",  "check": "tcp",  "port": 80,   "label": "TP-Link router" },
+    "extender":  { "host": "192.168.1.8",  "check": "tcp",  "port": 80,   "label": "TP-Link extender" },
+    "lg_c6":     { "host": "192.168.1.16", "check": "tcp",  "port": 3000, "label": "LG C6 OLED (webOS 3.0)" },
+    "lg_c5":     { "host": "192.168.1.17", "check": "tcp",  "port": 3000, "label": "LG C5 OLED (2025)" },
+    "oneplus6":  { "host": "192.168.1.7",  "check": "ping", "label": "OnePlus 6 (hub)" }
+  },
+
+  "webui": {
+    "enabled": true,
+    "port": 8800,
+    "poll_seconds": 2.0,
+    "broadcast": "192.168.1.255"
+  },
+
+  "options": {
+    "snapshot_on": ["playing"],
+    "_comment_snapshot": "Save current light state when any of these states begin, so 'restore' can return to it.",
+    "fade_in_s": 1.0,
+    "fade_out_s": 2.0,
+    "_comment_fade": "Seconds. fade_in = brightening (pause/restore), fade_out = dimming (movie/game). Adjustable from the dashboard sliders.",
+    "log_level": "INFO"
+  },
+
+  "music": {
+    "_comment": "LedFx-style music mode. Captures phone mic, computes effects locally, sends DRGB pixels to WLED.",
+    "light": "wled_tv",
+    "fps": 30,
+    "effect": "energy",
+    "wiz_rate_hz": 4,
+    "effect_configs": {}
+  }
+}
